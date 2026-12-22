@@ -84,7 +84,7 @@ header, section {
   text-wrap: balance;
 }
 
-h1, h2 {
+h1, h2, h3 {
   margin: 0;
   font: 600 clamp(2rem, 4vw, 3rem)/1.09 'Source Serif 4', Georgia, serif;
   letter-spacing: -0.035em;
@@ -134,7 +134,6 @@ section a {
   color: #056860;
   font-weight: 650;
   text-underline-offset: .2em;
-  user-select: all;
 }
 
 @media (min-width: 56rem) {
@@ -191,6 +190,7 @@ main:focus-visible {
 }
 
 .contacts a {
+  user-select: all;
   font-size: clamp(1rem, 2vw, 1.125rem);
 }
 
@@ -251,5 +251,61 @@ nav a {
 
   .disc {
     inline-size: min(22vw, 18rem);
+  }
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.5rem;
+}
+
+nav a[href="#contact"] {
+  padding-inline: 1rem;
+  background: #056860;
+  color: #fcfaf4;
+  border-radius: .4rem;
+  outline-color: #056860;
+}
+
+.profiles {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 2rem;
+}
+
+.profiles article {
+  display: grid;
+  justify-items: start;
+  align-items: start;
+  gap: .75rem;
+  padding-block-start: 1rem;
+  border-block-start: 2px solid #f4cb81;
+  font-size: 1.125rem;
+}
+
+.role {
+  color: #056860;
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 2rem;
+}
+
+.profiles a {
+  padding-block: .5rem;
+  font-size: 1rem;
+}
+
+@media (min-width: 60rem) {
+  .profiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .profiles article {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
   }
 }

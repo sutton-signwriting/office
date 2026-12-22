@@ -2,6 +2,7 @@
   import { marked } from 'marked';
   import mission from '$lib/mission.md?raw';
   import { contacts } from '$lib/contacts';
+  import { stewards } from '$lib/stewards';
   import './office.css';
 </script>
 
@@ -16,7 +17,10 @@
     <img src="/favicon.svg" alt="" width="38" height="38" />
     Sutton SignWriting Office
   </a>
-  <nav><a href="#contact">Contact</a></nav>
+  <nav>
+    <a href="#stewards">Stewards</a>
+    <a href="#contact">Contact</a>
+  </nav>
 </header>
 <main id="main" tabindex="-1">
   <header class="opening">
@@ -33,6 +37,22 @@
       <p id="asl-caption" aria-hidden="true">SIGN and WRITING in American Sign Language</p>
     </div>
   </header>
+
+  <section aria-labelledby="stewards">
+    <h2 id="stewards" tabindex="-1">Three Stewards</h2>
+    <div class="profiles">
+      {#each stewards as steward}
+        <article>
+          <p class="role">{steward.role}</p>
+          <h3>{steward.name}</h3>
+          <p>{steward.contribution}</p>
+          <a href={steward.href}>
+            {steward.action}<span aria-hidden="true">&nbsp;{steward.href.startsWith('mailto:') ? '✉' : '↗'}</span>
+          </a>
+        </article>
+      {/each}
+    </div>
+  </section>
 
   <section aria-labelledby="contact">
     <h2 id="contact" tabindex="-1">Contact the Office</h2>
