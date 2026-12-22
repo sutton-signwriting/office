@@ -74,14 +74,14 @@ test('visitors can select and activate each contact topic in order', async ({ pa
   );
   const items = contact.getByRole('listitem');
   await expect(items).toHaveCount(8);
-  const browser = await page.context().newCDPSession(page);
-  await browser.send('Page.enable');
+  const cdpSession = await page.context().newCDPSession(page);
+  await cdpSession.send('Page.enable');
   const requests: string[] = [];
-  browser.on('Page.frameRequestedNavigation', ({ url }) => requests.push(url));
+  cdpSession.on('Page.frameRequestedNavigation', ({ url }) => requests.push(url));
   for (const [index, [topic, address, subject = topic]] of topics.entries()) {
     const item = items.nth(index);
     await expect(item.getByText(topic, { exact: true })).toBeVisible();
-    const link = item.getByRole('link');
+    const link = item.getByRole('link', { name: address, exact: true });
     await expect(link).toHaveText(address);
     await page.keyboard.press('Tab');
     await expect(link).toBeFocused();
