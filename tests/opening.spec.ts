@@ -31,7 +31,7 @@ test('the two ASL signs load in reading order with one spoken caption', async ({
   const session = await page.context().newCDPSession(page);
   const { nodes } = await session.send('Accessibility.getFullAXTree');
   expect(nodes.filter(node => !node.ignored && node.name?.value === caption)).toHaveLength(1);
-  const images = await page.locator('img').evaluateAll(elements =>
+  const images = await page.locator('header img').evaluateAll(elements =>
     elements.map(image => image instanceof HTMLImageElement && image.naturalWidth > 0 ? image.currentSrc : 'broken')
   );
   expect(images).toEqual(['/favicon.svg', '/sign.svg', '/writing.svg']

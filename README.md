@@ -1,6 +1,6 @@
 # Sutton SignWriting Office
 
-This independent specification candidate serves the welcome, three steward profiles, four invitations to collaborate and eight public contact topics.
+This independent specification candidate serves the welcome, three steward profiles, four invitations to collaborate eight public contact topics and Around SignWriting. Missing paths serve a static 404 with links home and to Contact.
 
 ## Start
 
@@ -36,7 +36,7 @@ Rebuild with `npm run build` and reload. The preview reads directly from `build/
 
 ## Test
 
-Run `npm test` for the full suite or `npm test -- tests/office.spec.ts` for the Office journey. Playwright serves a fresh static build from `work/test-build/` on reserved loopback port 17045. It checks desktop and phone with scripting disabled and enables scripting separately for axe. No mail is sent.
+Run `npm test` for the full suite or `npm test -- tests/office.spec.ts` for the Office journey. Playwright serves a fresh static build from `work/test-build/` on reserved loopback port 17045. It checks desktop and phone with scripting disabled and enables scripting separately for axe and retired URL checks. No mail is sent.
 
 ## Opening artwork
 

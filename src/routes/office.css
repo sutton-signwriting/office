@@ -20,7 +20,7 @@ body {
   font: 1.25rem/1.6 'Public Sans', sans-serif;
 }
 
-header, section {
+header, section, footer {
   padding-inline: max(5vw, (100% - 72rem) / 2);
   padding-block: clamp(2.5rem, 5vw, 5rem);
 }
@@ -225,7 +225,7 @@ nav a {
   letter-spacing: -.035em;
 }
 
-.wordmark:hover {
+a.wordmark:hover {
   text-decoration: underline;
 }
 
@@ -360,5 +360,50 @@ h3 {
 @media (min-width: 60rem) {
   .invitation {
     grid-template-columns: 1fr 1.4fr 1fr;
+  }
+}
+
+footer {
+  background: #103543;
+  color: #fcfaf4;
+}
+
+footer .wordmark {
+  margin-block-end: 1rem;
+  color: #f4cb81;
+}
+
+footer ul {
+  display: grid;
+  gap: 1.5rem 2rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.125rem;
+}
+
+footer a {
+  display: block;
+  inline-size: fit-content;
+  padding-block: .5rem;
+  color: #f4cb81;
+  font-weight: 700;
+  text-underline-offset: .2em;
+}
+
+@media (min-width: 60rem) {
+  footer ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media print {
+  footer, footer a, footer .wordmark {
+    background: none;
+    color: black;
+  }
+
+  footer a::after {
+    content: " (" attr(href) ")";
   }
 }

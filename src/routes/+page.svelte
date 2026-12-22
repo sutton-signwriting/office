@@ -5,10 +5,24 @@
   import { stewards } from '$lib/stewards';
   import { invitations } from '$lib/invitations';
   import './office.css';
+
+  const title = 'Sutton SignWriting Office';
+  const description = 'Meet the three stewards of Sutton SignWriting, explore institutional partnerships, and contact the Office.';
+  const canonical = 'https://office.signwriting.org/';
 </script>
 
 <svelte:head>
-  <title>Sutton SignWriting Office</title>
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content="{canonical}office.png" />
+  <meta property="og:image:alt" content="Sutton SignWriting Office with the signs for SIGN and WRITING in American Sign Language" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" />
 </svelte:head>
 
@@ -92,3 +106,22 @@
     </ul>
   </section>
 </main>
+
+<footer>
+  <p class="wordmark"><img src="/favicon.svg" alt="" width="38" height="38" /> Sutton SignWriting Office</p>
+  <h2 id="resources" tabindex="-1">Around SignWriting</h2>
+  <ul>
+    <li>
+      <a href="https://www.signwriting.org/">SignWriting.org<span aria-hidden="true">&nbsp;↗</span></a>
+      Learn SignWriting, explore its history, and discover community projects.
+    </li>
+    <li>
+      <a href="https://steveslevinski.me/">SteveSlevinski.me<span aria-hidden="true">&nbsp;↗</span></a>
+      Read Steve’s research, publications, and account of his work.
+    </li>
+    <li>
+      <a href="https://www.sutton-signwriting.io/">Sutton-SignWriting.io<span aria-hidden="true">&nbsp;↗</span></a>
+      Find Formal SignWriting, fonts, software packages, and developer tools.
+    </li>
+  </ul>
+</footer>
