@@ -9,23 +9,29 @@ test('readers can navigate the three steward profiles and reach each next step i
   const profiles = section.getByRole('article');
   await expect(profiles).toHaveCount(3);
   const expected = [
-    [
-      '01 · The writing system', 'Valerie Sutton',
-      'Valerie Sutton created Sutton SignWriting. Her work gives people a way to write handshapes, movement, facial expressions and other features of signed languages.',
-      'Explore Valerie’s lessons', 'https://www.signwriting.org/lessons/'
-    ],
-    [
-      '02 · Writing and teaching', 'Adam Frost',
-      'Adam Frost writes and teaches with SignWriting. His experience with American Sign Language and his work refining the digital symbols connect the writing system with everyday practice.',
-      'Ask about writing and teaching', 'mailto:education@signwriting.org?subject=Teaching%20and%20learning'
-    ],
-    [
-      '03 · Technology and continuity', 'Steve Slevinski',
-      'Steve Slevinski developed Formal SignWriting and created SignPuddle. He maintains software and infrastructure and works with institutions to preserve SignWriting resources for future generations.',
-      'Explore Steve’s work', 'https://steveslevinski.me/'
-    ]
+    {
+      role: '01 · The writing system',
+      name: 'Valerie Sutton',
+      contribution: 'Valerie Sutton created Sutton SignWriting. Her work gives people a way to write handshapes, movement, facial expressions and other features of signed languages.',
+      action: 'Explore Valerie’s lessons',
+      href: 'https://www.signwriting.org/lessons/'
+    },
+    {
+      role: '02 · Writing and teaching',
+      name: 'Adam Frost',
+      contribution: 'Adam Frost writes and teaches with SignWriting. His experience with American Sign Language and his work refining the digital symbols connect the writing system with everyday practice.',
+      action: 'Ask about writing and teaching',
+      href: 'mailto:education@signwriting.org?subject=Teaching%20and%20learning'
+    },
+    {
+      role: '03 · Technology and continuity',
+      name: 'Steve Slevinski',
+      contribution: 'Steve Slevinski developed Formal SignWriting and created SignPuddle. He maintains software and infrastructure and works with institutions to preserve SignWriting resources for future generations.',
+      action: 'Explore Steve’s work',
+      href: 'https://steveslevinski.me/'
+    }
   ];
-  for (const [index, [role, name, contribution, action, href]] of expected.entries()) {
+  for (const [index, { role, name, contribution, action, href }] of expected.entries()) {
     const profile = profiles.nth(index);
     await expect(profile.getByText(role, { exact: true })).toBeVisible();
     await expect(profile.getByRole('heading', { level: 3 })).toHaveText(name);
