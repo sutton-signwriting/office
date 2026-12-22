@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Wordmark from '$lib/Wordmark.svelte';
   import '../office.css';
 </script>
 
@@ -11,7 +12,7 @@
 <main>
   <header class="opening">
     <div>
-      <p class="wordmark"><img src="/favicon.svg" alt="" width="38" height="38" /> Sutton SignWriting Office</p>
+      <p class="wordmark"><Wordmark /></p>
       <h1>Page not found</h1>
       <p>We couldn’t find this page. Visit the homepage or contact the Office for help finding what you need.</p>
       <div class="actions">

@@ -5,7 +5,7 @@ test('Around SignWriting identifies the Office and explains each destination', a
   await page.goto('/#resources');
   const footer = page.getByRole('contentinfo');
   await expect(footer.getByRole('heading', { name: 'Around SignWriting' })).toBeInViewport();
-  await expect(footer).toContainText('Sutton SignWriting Office');
+  await expect(footer.getByRole('link', { name: 'Sutton SignWriting Office' })).toHaveAttribute('href', '#top');
   await expect(page.getByRole('banner').locator('[href="#resources"]')).toHaveCount(0);
   for (const [name, url, description] of [
     ['SignWriting.org', 'https://www.signwriting.org/', 'Learn SignWriting, explore its history, and discover community projects.'],

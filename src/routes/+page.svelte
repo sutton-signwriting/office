@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Wordmark from '$lib/Wordmark.svelte';
   import { marked } from 'marked';
   import mission from '$lib/mission.md?raw';
   import { contacts } from '$lib/contacts';
@@ -28,10 +29,7 @@
 
 <a class="skip" href="#main">Skip to main content</a>
 <header id="top">
-  <a class="wordmark" href="#top">
-    <img src="/favicon.svg" alt="" width="38" height="38" />
-    Sutton SignWriting Office
-  </a>
+  <a class="wordmark" href="#top"><Wordmark /></a>
   <nav>
     <a href="#stewards">Stewards</a>
     <a href="#work">Work with us</a>
@@ -108,7 +106,7 @@
 </main>
 
 <footer>
-  <p class="wordmark"><img src="/favicon.svg" alt="" width="38" height="38" /> Sutton SignWriting Office</p>
+  <a class="wordmark" href="#top"><Wordmark /></a>
   <h2 id="resources" tabindex="-1">Around SignWriting</h2>
   <ul>
     <li>

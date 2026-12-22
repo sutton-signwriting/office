@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFile } from 'node:fs';
 import { createServer } from 'node:http';
 import sirv from 'sirv';
 
@@ -13,8 +13,10 @@ for (const host of hosts) {
   const serve = sirv(directory, {
     dev: true,
     onNoMatch(_request, response) {
-      response.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-      response.end(readFileSync(`${directory}/404.html`));
+      readFile(`${directory}/404.html`, (error, document) => {
+        response.writeHead(error ? 503 : 404, { 'Content-Type': 'text/html; charset=utf-8' });
+        response.end(error ? 'Build unavailable' : document);
+      });
     }
   });
   createServer((request, response) => serve(request, response)).listen(port, host, () => {

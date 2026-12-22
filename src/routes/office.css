@@ -382,7 +382,7 @@ footer ul {
   font-size: 1.125rem;
 }
 
-footer a {
+footer li a {
   display: block;
   inline-size: fit-content;
   padding-block: .5rem;
@@ -403,7 +403,7 @@ footer a {
     color: black;
   }
 
-  footer a::after {
+  footer li a::after {
     content: " (" attr(href) ")";
   }
 }
