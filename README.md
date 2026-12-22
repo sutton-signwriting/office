@@ -37,3 +37,24 @@ Rebuild with `npm run build` and reload. The preview reads directly from `build/
 ## Test
 
 Run `npm test` for the full suite or `npm test -- tests/office.spec.ts` for the Office journey. Playwright serves a fresh static build from `work/test-build/` on reserved loopback port 17045. It checks desktop and phone with scripting disabled and enables scripting separately for axe. No mail is sent.
+
+## Opening artwork
+
+The circular S and the SIGN and WRITING drawings come unchanged from the approved
+[rewrite at f68d532](https://github.com/sutton-signwriting/office/tree/f68d532/static).
+Steve Slevinski supplied the December 19, 2026 American Sign Language spellings.
+The drawings use Sutton SignWriting Line and Fill outlines as on
+[Steve’s site](https://steveslevinski.me/). The SVG paths retain the individual
+symbol positions and white fills. Both drawings scale together from their
+original 45 × 69 and 34 × 63 view boxes.
+
+To reproduce the local assets from the approved commit, run
+
+```sh
+for asset in favicon sign writing; do
+  git show "f68d532:static/$asset.svg" > "static/$asset.svg"
+done
+```
+
+The build bundles Public Sans and Source Serif 4 from Fontsource.
+Their licenses are in `static/licenses/`.

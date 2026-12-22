@@ -7,14 +7,31 @@
 
 <svelte:head>
   <title>Sutton SignWriting Office</title>
+  <link rel="icon" href="/favicon.svg" />
 </svelte:head>
 
 <a class="skip" href="#main">Skip to main content</a>
+<header id="top">
+  <a class="wordmark" href="#top">
+    <img src="/favicon.svg" alt="" width="38" height="38" />
+    Sutton SignWriting Office
+  </a>
+  <nav><a href="#contact">Contact</a></nav>
+</header>
 <main id="main" tabindex="-1">
-  <header id="top">
-    <h1>Sutton SignWriting Office</h1>
-    {@html marked.parse(mission, { async: false })}
-    <a href="#contact">Contact the Office <span aria-hidden="true">↓</span></a>
+  <header class="opening">
+    <div>
+      <h1>Sutton SignWriting Office</h1>
+      {@html marked.parse(mission, { async: false })}
+      <a href="#contact">Contact the Office <span aria-hidden="true">↓</span></a>
+    </div>
+    <div role="img" aria-labelledby="asl-caption">
+      <div class="disc">
+        <img src="/sign.svg" width="45" height="69" alt="" />
+        <img src="/writing.svg" width="34" height="63" alt="" />
+      </div>
+      <p id="asl-caption">SIGN and WRITING in American Sign Language</p>
+    </div>
   </header>
 
   <section aria-labelledby="contact">
