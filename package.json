@@ -1,0 +1,26 @@
+{
+  "name": "office-signwriting-org",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@fontsource-variable/public-sans": "5.3.1",
+    "@fontsource-variable/source-serif-4": "5.3.2",
+    "@playwright/test": "1.66.0",
+    "@sveltejs/adapter-static": "4.0.2",
+    "@sveltejs/kit": "3.6.0",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "@types/node": "22.20.8",
+    "marked": "18.4.4",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.5"
+  }
+}

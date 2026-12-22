@@ -5,3 +5,5 @@ work/
 .scratch/
 .env
 .env.*
+test-results/
+playwright-report/
