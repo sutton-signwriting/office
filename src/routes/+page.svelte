@@ -30,7 +30,7 @@
         <img src="/sign.svg" width="45" height="69" alt="" />
         <img src="/writing.svg" width="34" height="63" alt="" />
       </div>
-      <p id="asl-caption">SIGN and WRITING in American Sign Language</p>
+      <p id="asl-caption" aria-hidden="true">SIGN and WRITING in American Sign Language</p>
     </div>
   </header>
 

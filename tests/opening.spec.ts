@@ -10,7 +10,7 @@ test('the Office wordmark returns to the top and uses local typefaces', async ({
   const home = page.getByRole('banner').getByRole('link', {
     name: 'Sutton SignWriting Office', exact: true
   });
-  await expect(page.getByRole('navigation').getByRole('link', { name: 'Contact' })).toHaveAttribute("href", '#contact');
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact');
   await home.click();
   await expect(page).toHaveURL('/#top');
   await expect(home).toBeInViewport();
@@ -28,6 +28,9 @@ test('the two ASL signs load in reading order with one spoken caption', async ({
   await expect(pair).toBeVisible();
   await expect(pair.getByText(caption, { exact: true })).toBeVisible();
   await expect(page.getByRole('img')).toHaveCount(1);
+  const session = await page.context().newCDPSession(page);
+  const { nodes } = await session.send('Accessibility.getFullAXTree');
+  expect(nodes.filter(node => !node.ignored && node.name?.value === caption)).toHaveLength(1);
   const images = await page.locator('img').evaluateAll(elements =>
     elements.map(image => image instanceof HTMLImageElement && image.naturalWidth > 0 ? image.currentSrc : 'broken')
   );
@@ -35,4 +38,12 @@ test('the two ASL signs load in reading order with one spoken caption', async ({
     .map(path => new URL(path, page.url()).href));
   await expect(page.getByRole('link', { name: 'Contact the Office' })).toBeInViewport();
   await expect(page.getByRole('link', { name: 'Work with us' })).toHaveCount(0);
+});
+
+test('the opening reflows with enlarged text on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
 });
