@@ -37,7 +37,7 @@ test('the two ASL signs load in reading order with one spoken caption', async ({
   expect(images).toEqual(['/favicon.svg', '/sign.svg', '/writing.svg']
     .map(path => new URL(path, page.url()).href));
   await expect(page.getByRole('link', { name: 'Contact the Office' })).toBeInViewport();
-  await expect(page.getByRole('link', { name: 'Work with us' })).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Work with us' })).toBeInViewport();
 });
 
 test('the opening reflows with enlarged text on a narrow phone', async ({ page }) => {

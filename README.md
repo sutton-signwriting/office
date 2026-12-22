@@ -1,6 +1,6 @@
 # Sutton SignWriting Office
 
-This independent specification candidate serves the welcome, three steward profiles and eight public contact topics.
+This independent specification candidate serves the welcome, three steward profiles, four invitations to collaborate and eight public contact topics.
 
 ## Start
 

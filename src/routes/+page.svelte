@@ -3,6 +3,7 @@
   import mission from '$lib/mission.md?raw';
   import { contacts } from '$lib/contacts';
   import { stewards } from '$lib/stewards';
+  import { invitations } from '$lib/invitations';
   import './office.css';
 </script>
 
@@ -19,6 +20,7 @@
   </a>
   <nav>
     <a href="#stewards">Stewards</a>
+    <a href="#work">Work with us</a>
     <a href="#contact">Contact</a>
   </nav>
 </header>
@@ -27,7 +29,10 @@
     <div>
       <h1>Sutton SignWriting Office</h1>
       {@html marked.parse(mission, { async: false })}
-      <a href="#contact">Contact the Office <span aria-hidden="true">↓</span></a>
+      <div class="actions">
+        <a href="#contact">Contact the Office <span aria-hidden="true">↓</span></a>
+        <a href="#work">Work with us <span aria-hidden="true">↓</span></a>
+      </div>
     </div>
     <div role="img" aria-labelledby="asl-caption">
       <div class="disc">
@@ -52,6 +57,20 @@
         </article>
       {/each}
     </div>
+  </section>
+
+  <section aria-labelledby="work">
+    <h2 id="work" tabindex="-1">Work with us</h2>
+    {#each invitations as item}
+      <article class="invitation">
+        <h3>{item.area}</h3>
+        <p>{item.invitation}</p>
+        <a href={item.href}>{item.action}<span aria-hidden="true">&nbsp;✉</span></a>
+      </article>
+    {/each}
+    <a class="proposal" href="https://steveslevinski.me/support/institutional-stewardship/">
+      Read Steve’s proposal for institutional stewardship<span aria-hidden="true">&nbsp;↗</span>
+    </a>
   </section>
 
   <section aria-labelledby="contact">
