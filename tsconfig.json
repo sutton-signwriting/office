@@ -1,0 +1,11 @@
+{
+  "extends": "./.svelte-kit/tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "moduleResolution": "bundler",
+    "skipLibCheck": true,
+    "checkJs": true,
+    "allowJs": true
+  },
+  "include": ["src/**/*", "tests/**/*.ts", "*.ts", "scripts/*.js"]
+}

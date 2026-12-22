@@ -1,3 +1,39 @@
-# Sutton SignWriting Office (`office.signwriting.org`)
+# Sutton SignWriting Office
 
-Clean rewrite of `office.signwriting.org`. Under design and specification.
+This independent specification candidate serves the welcome and general contact sections.
+
+## Start
+
+Use Node.js 22 and npm. Run these commands in the worktree root in each shell to keep caches and temporary output local.
+
+```sh
+mkdir -p .scratch/tmp
+export TMPDIR="$PWD/.scratch/tmp" npm_config_cache="$PWD/.scratch/npm"
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/.scratch/browsers"
+```
+
+Install the locked dependencies and Chromium once, then start local development.
+
+```sh
+npm ci
+npx playwright install chromium --only-shell
+npm run dev
+```
+
+## Review
+
+Run the checks and build the static site. After installation the build uses only local files.
+
+```sh
+npm run check
+npm run build
+npm run preview
+```
+
+Open http://127.0.0.1:7045/. For simultaneous trusted LAN review, start the preview with your trusted interface address, for example `OFFICE_LAN_IP=192.168.0.87 npm run preview`. Only use a trusted network. Leave existing previews alone if the port is occupied.
+
+Rebuild with `npm run build` and reload. The preview reads directly from `build/`. To verify the served homepage from another shell, run `curl -fsS http://127.0.0.1:7045/ | cmp - build/index.html`. Repeat with the LAN address.
+
+## Test
+
+Run `npm test` for the full suite or `npm test -- tests/office.spec.ts` for the Office journey. Playwright serves a fresh static build from `work/test-build/` on reserved loopback port 17045. It checks desktop and phone with scripting disabled and enables scripting separately for axe. No mail is sent.

@@ -1,0 +1,135 @@
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Public Sans';
+  src: url('@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+body {
+  margin: 0;
+  background: #fcfaf4;
+  color: #103543;
+  font: 1.25rem/1.6 'Public Sans', sans-serif;
+}
+
+header {
+  background: #103543;
+  color: #fcfaf4;
+}
+
+header, section {
+  padding-block: clamp(3rem, 8vw, 7rem);
+  padding-inline: max(6vw, (100% - 68rem) / 2);
+}
+
+header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-block-end: 4px solid #f4cb81;
+}
+
+header::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: -12vw;
+  inset-block-start: -16vw;
+  width: 52vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 calc(4vw - 1px), #f4cb8138 calc(4vw - 1px) 4vw);
+}
+
+h1, h2 {
+  margin: 0;
+  font: 600 clamp(2rem, 4vw, 3rem)/1.09 'Source Serif 4', Georgia, serif;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+h1 {
+  max-inline-size: 15ch;
+  font-size: clamp(2.5rem, 7vw, 6rem);
+  overflow-wrap: anywhere;
+}
+
+p {
+  max-inline-size: 48ch;
+  margin: 0;
+}
+
+header p {
+  margin-block: 1.5rem 2rem;
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+}
+
+header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: .8rem 1.35rem;
+  border-radius: .4rem;
+  background: #f4cb81;
+  color: #103543;
+  text-decoration: none;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+header a:hover {
+  background: #fcfaf4;
+}
+
+section {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem;
+}
+
+section a {
+  color: #056860;
+  font-weight: 650;
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+@media (min-width: 56rem) {
+  section {
+    grid-template-columns: 1fr 1.2fr;
+  }
+}
+
+.skip {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 1rem;
+  inset-block-start: 1rem;
+  padding: .5rem 1rem;
+  background: #fcfaf4;
+  color: #103543;
+}
+
+.skip:not(:focus) {
+  transform: translateY(-150%);
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+header a:focus-visible, .skip:focus-visible {
+  outline-color: #fcfaf4;
+}
+
+main:focus-visible {
+  outline-color: #f4cb81;
+  outline-offset: -4px;
+}
