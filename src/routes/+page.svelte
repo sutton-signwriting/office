@@ -3,10 +3,11 @@
   import mission from '$lib/mission.md?raw';
   import './office.css';
 
-  const contacts: { topic: string; address: string }[] = [
-    { topic: 'General inquiries', address: 'office@signwriting.org' }
-  ];
-  const general = contacts[0];
+  type Contact = { topic: string; address: string };
+  const general: Contact = {
+    topic: 'General inquiries',
+    address: 'office@signwriting.org'
+  };
 </script>
 
 <svelte:head>

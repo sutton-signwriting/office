@@ -39,7 +39,7 @@ test('keyboard users can skip to main and reach the email link', async ({ page }
   await expect(action).toBeFocused();
   await expect(action).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { level: 2 })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 2, name: 'Contact the Office' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'office@signwriting.org' })).toBeFocused();
 });
