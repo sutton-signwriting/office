@@ -53,3 +53,49 @@ test.describe('automated accessibility review', () => {
     expect(violations).toEqual([]);
   });
 });
+
+test('visitors can select and activate each contact topic in order', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 640 });
+  const topics = [
+    ['General inquiries', 'office@signwriting.org'],
+    ['Help with SignWriting', 'help@signwriting.org'],
+    ['Teaching and learning', 'education@signwriting.org'],
+    ['Research collaboration', 'research@signwriting.org'],
+    ['Institutional partnerships', 'partnerships@signwriting.org'],
+    ['Funding and grants', 'funding@signwriting.org'],
+    ['Translations and corrections', 'translations@signwriting.org'],
+    ['Private security reports', 'security@signwriting.org', 'Private security report']
+  ];
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Contact the Office' }).press('Enter');
+  const contact = page.getByRole('region', { name: 'Contact the Office' });
+  await expect(contact).toContainText(
+    'Steve Slevinski coordinates correspondence for the Office. If you’re unsure where to begin, write to office@signwriting.org.'
+  );
+  const items = contact.getByRole('listitem');
+  await expect(items).toHaveCount(8);
+  const browser = await page.context().newCDPSession(page);
+  await browser.send('Page.enable');
+  const requests: string[] = [];
+  browser.on('Page.frameRequestedNavigation', ({ url }) => requests.push(url));
+  for (const [index, [topic, address, subject = topic]] of topics.entries()) {
+    const item = items.nth(index);
+    await expect(item.getByText(topic, { exact: true })).toBeVisible();
+    const link = item.getByRole('link');
+    await expect(link).toHaveText(address);
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => requests[index]).toBe(await link.getAttribute('href'));
+    const target = new URL(requests[index]);
+    expect(target.protocol + target.pathname).toBe('mailto:' + address);
+    expect([...target.searchParams]).toEqual([['subject', subject]]);
+    expect(target.hash).toBe('');
+    expect(target.search).toBe(`?subject=${encodeURIComponent(subject)}`);
+    await link.selectText();
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(address);
+  }
+  expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+  expect(new Set(requests.map(url => new URL(url).pathname)).size).toBe(8);
+  await expect(items.last()).toContainText('Please leave passwords and other credentials out of your message');
+});

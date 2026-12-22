@@ -1,6 +1,6 @@
 # Sutton SignWriting Office
 
-This independent specification candidate serves the welcome and general contact sections.
+This independent specification candidate serves the welcome and eight public contact topics.
 
 ## Start
 

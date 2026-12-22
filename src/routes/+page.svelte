@@ -1,13 +1,8 @@
 <script lang="ts">
   import { marked } from 'marked';
   import mission from '$lib/mission.md?raw';
+  import { contacts } from '$lib/contacts';
   import './office.css';
-
-  type Contact = { topic: string; address: string };
-  const general: Contact = {
-    topic: 'General inquiries',
-    address: 'office@signwriting.org'
-  };
 </script>
 
 <svelte:head>
@@ -22,12 +17,22 @@
     <a href="#contact">Contact the Office <span aria-hidden="true">↓</span></a>
   </header>
 
-  <section>
+  <section aria-labelledby="contact">
     <h2 id="contact" tabindex="-1">Contact the Office</h2>
     <p>
       Steve Slevinski coordinates correspondence for the Office.
-      If you’re unsure where to begin, write to
-      <a href="mailto:{general.address}?subject={encodeURIComponent(general.topic)}">{general.address}</a>.
+      If you’re unsure where to begin, write to {contacts.general.address}.
     </p>
+    <ul class="contacts">
+      {#each Object.values(contacts) as contact}
+        <li>
+          <strong>{contact.topic}</strong>
+          <a href={contact.href}>{contact.address}</a>
+          {#if contact === contacts.security}
+            <small>Please leave passwords and other credentials out of your message.</small>
+          {/if}
+        </li>
+      {/each}
+    </ul>
   </section>
 </main>
