@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { topics } from './topics';
 
 test('visitors can identify the Office and its mission', async ({ page }) => {
   await page.goto('/');
@@ -56,16 +57,6 @@ test.describe('automated accessibility review', () => {
 
 test('visitors can select and activate each contact topic in order', async ({ page, isMobile }) => {
   if (isMobile) await page.setViewportSize({ width: 320, height: 640 });
-  const topics = [
-    ['General inquiries', 'office@signwriting.org'],
-    ['Help with SignWriting', 'help@signwriting.org'],
-    ['Teaching and learning', 'education@signwriting.org'],
-    ['Research collaboration', 'research@signwriting.org'],
-    ['Institutional partnerships', 'partnerships@signwriting.org'],
-    ['Funding and grants', 'funding@signwriting.org'],
-    ['Translations and corrections', 'translations@signwriting.org'],
-    ['Private security reports', 'security@signwriting.org', 'Private security report']
-  ];
   await page.goto('/');
   await page.getByRole('link', { name: 'Contact the Office' }).press('Enter');
   const contact = page.getByRole('region', { name: 'Contact the Office' });

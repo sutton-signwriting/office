@@ -38,6 +38,25 @@ Rebuild with `npm run build` and reload. The preview reads directly from `build/
 
 Run `npm test` for the full suite or `npm test -- tests/office.spec.ts` for the Office journey. Playwright serves a fresh static build from `work/test-build/` on reserved loopback port 17045. It checks desktop and phone with scripting disabled and enables scripting separately for country selection, search, axe and retired URL checks. No mail is sent.
 
+## Candidate checks and Pages
+
+Pull requests and pushes to `spec-rewrite` and `main` run a locked install,
+`npm run check` and `npm test` on Node.js 22 with Chromium. The test command
+builds once before running all Playwright, axe, data and publication checks.
+When adding public files, review the inventory in `tests/publication.spec.ts`.
+The checks inspect local output without probing external sites or mailboxes.
+
+| Event | Checks | Pages upload and deployment |
+| --- | --- | --- |
+| Pull request, including one targeting main | Run | Skip |
+| Push to spec-rewrite | Run | Skip |
+| Push to main with failed checks | Fail | Skip |
+| Push to main with passing checks | Pass | Upload `work/test-build/`, then deploy if upload succeeds |
+
+Only the serialized deployment job has write permissions. It uses the
+`github-pages` environment and the artifact from the same run. Validate the
+workflow locally with `actionlint .github/workflows/pages.yml`.
+
 ## International directory
 
 [The directory script](static/directory.js) reads the prerendered names and codes.

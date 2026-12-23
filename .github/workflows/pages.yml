@@ -1,0 +1,46 @@
+name: Check and publish Office
+
+on:
+  pull_request:
+  push:
+    branches: [spec-rewrite, main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium --only-shell
+      - name: Build and test the public directory
+        run: npm test
+      - uses: actions/upload-pages-artifact@v5
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: work/test-build
+
+  deploy:
+    needs: check
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
