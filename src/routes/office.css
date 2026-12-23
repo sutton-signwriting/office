@@ -407,3 +407,70 @@ footer li a {
     content: " (" attr(href) ")";
   }
 }
+
+.directory-intro {
+  display: grid;
+  gap: .75rem;
+  justify-items: start;
+}
+
+.directory-intro p + p, .directory-intro a {
+  font-size: 1rem;
+}
+
+.directory-intro a {
+  padding-block: .6rem;
+}
+
+details {
+  grid-column: 1 / -1;
+}
+
+summary {
+  cursor: pointer;
+  padding: 1rem;
+  background: #056860;
+  color: #fcfaf4;
+  border-radius: .4rem;
+  font-weight: 700;
+}
+
+summary:hover {
+  background: #103543;
+}
+
+summary:focus-visible {
+  outline-color: #056860;
+}
+
+.international-sign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .5rem 2rem;
+  padding-block: 2rem;
+}
+
+.countries, .countries ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.countries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.5rem 2rem;
+  font-size: 1.125rem;
+}
+
+.countries > li {
+  padding-block-start: 1rem;
+  border-block-start: 1px solid #b5c7c1;
+  break-inside: avoid;
+}
+
+.countries h3 {
+  margin-block-end: .5rem;
+  font-size: 1.5rem;
+}

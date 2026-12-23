@@ -1,6 +1,6 @@
 # Sutton SignWriting Office
 
-This independent specification candidate serves the welcome, three steward profiles, four invitations to collaborate eight public contact topics and Around SignWriting. Missing paths serve a static 404 with links home and to Contact.
+This independent specification candidate serves the welcome, three steward profiles, four invitations to collaborate, eight public contact topics, the international directory and Around SignWriting. Missing paths serve a static 404 with links home and to Contact.
 
 ## Start
 
@@ -37,6 +37,77 @@ Rebuild with `npm run build` and reload. The preview reads directly from `build/
 ## Test
 
 Run `npm test` for the full suite or `npm test -- tests/office.spec.ts` for the Office journey. Playwright serves a fresh static build from `work/test-build/` on reserved loopback port 17045. It checks desktop and phone with scripting disabled and enables scripting separately for axe and retired URL checks. No mail is sent.
+
+## International directory
+
+The build validates and imports the checked-in [world snapshot](data/world/) when it prerenders the homepage. No other checkout is needed.
+
+### Source and local review
+
+The Sutton SignWriting project’s September 4, 2026 world snapshot comes from
+`data/ref/world/` in the `sutton-signwriting` repository at commit
+`edc89819dd12b6065be121b3925c62aeb138fa54`. The Office keeps the two original
+JSON files and a dated credit in [data/world](data/world/).
+
+On December 22, 2026 the initial import checked both files against that revision.
+Excluding World (`WO`), the source contains 102 countries, 134 signed associations
+and 131 distinct associated English language names. These checks belong to this
+revision. They do not measure participation or imply complete coverage.
+
+[The importer](src/lib/server/world.ts) validates the local files during
+prerendering. It reads only `language_signed` for associations, checks each
+identifier against a signed language and keeps the country code and language ID.
+Spoken suggestions and unassociated languages stay in the source. No associations
+are inferred. Public records use fixed short English region names where the
+source uses longer or historical names. Both countries and languages sort by
+their displayed names in English.
+
+ADR [0004](docs/adr/0004-international-directory.md) and ticket 07 govern the initial
+presentation. World remains in the source. International Sign (`ils`) has its
+own entry. The source links it to Italy (`IT`), but that association awaits
+confirmation. Italy therefore displays only Italian Sign Language (`ise`).
+The country list has 133 public associations.
+
+### Reproduce the import
+
+With dependencies installed, run `npm run build` to recreate the static page
+from local data. Run `npm test -- tests/world.spec.ts tests/international.spec.ts`
+to exercise the importer and the no-script page.
+
+To verify the original files independently, set `SUTTON_REPO` to a local
+checkout containing the source commit. From the Office repository root run
+
+```sh
+set -e
+revision=edc89819dd12b6065be121b3925c62aeb138fa54
+mkdir -p .scratch/world
+for file in countries.json languages.json; do
+  git -C "$SUTTON_REPO" show "$revision:data/ref/world/$file" > ".scratch/world/$file"
+  cmp ".scratch/world/$file" "data/world/$file"
+done
+sha256sum data/world/*.json
+```
+
+### Corrections and refreshes
+
+1. Review suggestions received through the translations contact with Steve and
+   relevant contributors. Record the date, affected identifiers, evidence,
+   decision and any pending questions here. Keep correspondence private.
+2. Apply accepted presentation changes in `presentDirectory` or `regionNames`
+   and test the affected records. Keep the original files intact.
+3. For a new snapshot, extract both files as above using the proposed revision
+   and replace `cmp` with a diff for review. Check added, removed and renamed
+   records and changed associations by ID. Reconcile each local decision,
+   including Italy, with the new evidence. Record which decisions carry
+   forward and which the new source resolves.
+4. After review, copy both files from `.scratch/world/` into `data/world/`.
+   Update `source.json`, this history and the revision in the example.
+   Check for duplicate keys before any reformatting. The importer requires the
+   original two-space JSON format with LF endings and a final newline.
+5. Verify the new totals and `sha256sum data/world/*.json` against the reviewed
+   files. Update the importer’s expected counts and digests and the tests in
+   the same change. Run `npm run check`, `npm run build` and `npm test`.
+   Inspect the open directory and the correction link on the local preview.
 
 ## Opening artwork
 

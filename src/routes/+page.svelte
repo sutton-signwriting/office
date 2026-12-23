@@ -5,7 +5,12 @@
   import { contacts } from '$lib/contacts';
   import { stewards } from '$lib/stewards';
   import { invitations } from '$lib/invitations';
+  import type { PageProps } from './$types';
   import './office.css';
+
+  let { data }: PageProps = $props();
+  const directory = $derived(data.directory);
+  const sourceDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 
   const title = 'Sutton SignWriting Office';
   const description = 'Meet the three stewards of Sutton SignWriting, explore institutional partnerships, and contact the Office.';
@@ -34,6 +39,7 @@
     <a href="#stewards">Stewards</a>
     <a href="#work">Work with us</a>
     <a href="#contact">Contact</a>
+    <a href="#places">International</a>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -102,6 +108,36 @@
         </li>
       {/each}
     </ul>
+  </section>
+
+  <section aria-labelledby="places">
+    <h2 id="places" tabindex="-1">International</h2>
+    <div class="directory-intro">
+      <p>Find sign languages recorded in the Sutton SignWriting project by country. This directory is incomplete, and we welcome additions and corrections.</p>
+      <p>
+        {directory.attribution} · <time datetime={directory.date}>{sourceDate.format(new Date(directory.date))}</time>
+      </p>
+      <a href={contacts.translations.href}>Suggest a correction or help translate this site<span aria-hidden="true">&nbsp;✉</span></a>
+    </div>
+    <details>
+      <summary>Browse sign languages by country</summary>
+      <div class="international-sign">
+        <h3>{directory.international.name}</h3>
+        <p>For communication across countries.</p>
+      </div>
+      <ul class="countries" aria-label="Countries">
+        {#each directory.countries as country (country.code)}
+          <li>
+            <h3>{country.name}</h3>
+            <ul>
+              {#each country.languages as language (language.id)}
+                <li>{language.name}</li>
+              {/each}
+            </ul>
+          </li>
+        {/each}
+      </ul>
+    </details>
   </section>
 </main>
 
