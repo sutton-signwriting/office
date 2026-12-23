@@ -13,8 +13,7 @@
   const directory = $derived(data.directory);
   const sourceDate = new Intl.DateTimeFormat(metadata.locale, { dateStyle: 'long', timeZone: 'UTC' });
 
-  const { title, description } = metadata;
-  const canonical = 'https://office.signwriting.org/';
+  const { title, description, canonical } = metadata;
 </script>
 
 <svelte:head>

@@ -157,7 +157,7 @@ The language and direction of the document are set in `src/app.html`.
 - Visual review covered the three columns, artwork and Letter PDF. Teal on
   ivory measures 6.37 to 1, navy on ivory 12.48 to 1 and gold on the lightest
   opening background 5.88 to 1. The Clear button now has a teal focus ring.
-- A fresh Chromium context transferred 122,514 bytes across eight local
+- A fresh Chromium context transferred 122,614 bytes across eight local
   responses, including 78,214 bytes for the two fonts, below 500,000 bytes.
   This sums DevTools Network.loadingFinished encodedDataLength. Selection
   and search made no further requests. No tracking calls, cookies, local or
@@ -172,3 +172,7 @@ These checks do not establish WCAG conformance. Physical phone testing and
 a human keyboard and screen-reader walkthrough remain open. Check touch
 targets, address selection, focus visibility at high zoom and spoken feedback
 during rapid searches on a trusted device. The Orca check used speech logs.
+
+The existing server on 7045 returned an empty 404 at `/missing/page`.
+Opening `/404.html` directly there produced a PDF with both recovery URLs.
+The fresh test server on 17045 served the custom page at the nested path.

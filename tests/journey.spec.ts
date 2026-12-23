@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test('print keeps addresses and web destinations and omits interactive controls', async ({ page }) => {
   await page.goto('/');
@@ -13,6 +13,14 @@ test('print keeps addresses and web destinations and omits interactive controls'
     expect(await link.evaluate(a => getComputedStyle(a, '::after').content)).toContain(await link.getAttribute('href'));
   }
 });
+
+async function expectNoHorizontalOverflow(page: Page) {
+  const { scrollWidth, clientWidth } = await page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    return { scrollWidth, clientWidth };
+  });
+  expect(scrollWidth).toBe(clientWidth);
+}
 
 const widths = [320, 375, 768, 1024, 1440];
 
@@ -36,7 +44,7 @@ test('the complete Office journey works without scripts', async ({ page }) => {
     for (const open of [true, false]) {
       await page.locator('summary').press('Enter');
       await expect(page.getByRole('heading', { name: 'Zimbabwe' })).toBeVisible({ visible: open });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await expectNoHorizontalOverflow(page);
     }
     await page.evaluate(() => window.scrollTo(0, 0));
   }
@@ -70,7 +78,7 @@ test.describe('enhanced directory', () => {
     await page.evaluate(() => document.fonts.ready);
     for (const width of widths) {
       await page.setViewportSize({ width, height: 800 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await expectNoHorizontalOverflow(page);
       const [sign, writing] = await page.getByRole('img').locator('img').evaluateAll(images =>
         images.map(image => image.getBoundingClientRect().left));
       expect(sign).toBeLessThan(writing);
@@ -87,7 +95,7 @@ test.describe('enhanced directory', () => {
         if (isMobile) await summary.tap();
         else await summary.click();
         await expect(page.getByRole('searchbox')).toBeVisible({ visible: open });
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        await expectNoHorizontalOverflow(page);
         expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(violations, `width ${width}, open ${open}`).toEqual([]);
@@ -132,4 +140,17 @@ test.describe('cold visit', () => {
       (await caches.keys()).length, (await navigator.serviceWorker.getRegistrations()).length
     ])).toEqual([0, 0, 0, 0, 0]);
   });
+});
+
+test('a printed missing page includes both recovery destinations', async ({ page }) => {
+  await page.goto('/missing/page');
+  await page.emulateMedia({ media: 'print' });
+  for (const [name, url] of [
+    ['Home', 'https://office.signwriting.org/'],
+    ['Contact the Office', 'https://office.signwriting.org/#contact']
+  ]) {
+    const link = page.getByRole('link', { name });
+    await expect(link).toBeVisible();
+    expect(await link.evaluate(a => getComputedStyle(a, '::after').content)).toContain(url);
+  }
 });

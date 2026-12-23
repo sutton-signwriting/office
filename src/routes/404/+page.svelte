@@ -17,8 +17,8 @@
       <h1>{labels.missing}</h1>
       <p>{copy.missing}</p>
       <div class="actions">
-        <a href="/">{labels.home}</a>
-        <a href="/#contact">{labels.contactOffice}</a>
+        <a href="/" data-print-url={metadata.canonical}>{labels.home}</a>
+        <a href="/#contact" data-print-url="{metadata.canonical}#contact">{labels.contactOffice}</a>
       </div>
     </div>
   </header>

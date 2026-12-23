@@ -504,7 +504,7 @@ summary:focus-visible, #filters button:focus-visible {
 }
 
 @media print {
-  .skip, #top, .actions, footer .wordmark, summary, #filters:not([hidden]),
+  .skip, #top, #main .actions, footer .wordmark, summary, #filters:not([hidden]),
   a [aria-hidden], .disc::before, .disc::after {
     display: none;
   }
@@ -571,4 +571,6 @@ summary:focus-visible, #filters button:focus-visible {
   body a { padding: 0 !important; text-decoration: none; }
   a[href^="https:"]::after { content: " (" attr(href) ")"; }
   a[data-address]::after { content: " (" attr(data-address) ")"; }
+  a[data-print-url] { display: block; }
+  a[data-print-url]::after { content: " (" attr(data-print-url) ")"; }
 }

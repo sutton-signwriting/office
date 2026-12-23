@@ -1,4 +1,5 @@
 export const metadata = {
+  canonical: 'https://office.signwriting.org/',
   locale: 'en-US',
   title: 'Sutton SignWriting Office',
   description: 'Meet the three stewards of Sutton SignWriting, explore institutional partnerships, and contact the Office.',
