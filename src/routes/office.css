@@ -156,6 +156,10 @@ section a {
   transform: translateY(-150%);
 }
 
+h2[id], a, summary, input, select, button {
+  scroll-margin-block: .75rem;
+}
+
 :focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 4px;
@@ -190,6 +194,9 @@ main:focus-visible {
 }
 
 .contacts a {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
   user-select: all;
   font-size: clamp(1rem, 2vw, 1.125rem);
 }
@@ -295,19 +302,8 @@ h3 {
 }
 
 .profiles a {
-  padding-block: .5rem;
+  padding-block: .6rem;
   font-size: 1rem;
-}
-
-@media (min-width: 60rem) {
-  .profiles {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .profiles article {
-    grid-row: span 4;
-    grid-template-rows: subgrid;
-  }
 }
 
 .actions {
@@ -357,12 +353,6 @@ h3 {
   font-size: 1.125rem;
 }
 
-@media (min-width: 60rem) {
-  .invitation {
-    grid-template-columns: 1fr 1.4fr 1fr;
-  }
-}
-
 footer {
   background: #103543;
   color: #fcfaf4;
@@ -389,23 +379,6 @@ footer li a {
   color: #f4cb81;
   font-weight: 700;
   text-underline-offset: .2em;
-}
-
-@media (min-width: 60rem) {
-  footer ul {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media print {
-  footer, footer a, footer .wordmark {
-    background: none;
-    color: black;
-  }
-
-  footer li a::after {
-    content: " (" attr(href) ")";
-  }
 }
 
 .directory-intro {
@@ -439,7 +412,7 @@ summary:hover {
   background: #103543;
 }
 
-summary:focus-visible {
+summary:focus-visible, #filters button:focus-visible {
   outline-color: #056860;
 }
 
@@ -513,4 +486,89 @@ summary:focus-visible {
 
 #filters :is(span, a) {
   padding-block: .5rem;
+}
+
+@media (min-width: 60rem) {
+  .profiles, .invitation, .contacts, .countries, footer ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .profiles article {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+}
+
+@page {
+  margin: 15mm;
+}
+
+@media print {
+  .skip, #top, .actions, footer .wordmark, summary, #filters:not([hidden]),
+  a [aria-hidden], .disc::before, .disc::after {
+    display: none;
+  }
+
+  body, body * {
+    color: black !important;
+    background: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  body, body p, body a, body li, .opening p, #asl-caption, .role,
+  .directory-intro p + p, section a, .contacts a, .profiles a,
+  .invitation a, .proposal, .directory-intro a {
+    font-size: 11pt;
+    line-height: 1.3;
+    max-inline-size: none;
+  }
+
+  .opening, section, footer, .profiles, .profiles article, .invitation,
+  .directory-intro, footer ul, .countries, .contacts li {
+    display: block;
+    padding: 0;
+    margin: 0;
+    text-align: start;
+    border: none;
+    overflow: visible;
+  }
+
+  .opening [role="img"] {
+    display: flex;
+    align-items: center;
+    gap: 12pt;
+  }
+
+  .disc {
+    inline-size: 64pt;
+    margin: 0;
+  }
+
+  h1 { font-size: 22pt; }
+  h2 { font-size: 17pt; margin-block: 12pt 6pt; }
+  h3, .countries h3 { font-size: 13pt; }
+  h1, h2, h3 { break-after: avoid; }
+  article, footer li, .contacts li, .directory-intro, .international-sign {
+    break-inside: avoid;
+  }
+
+  .opening p, #asl-caption, .profiles article, .invitation, footer li, .directory-intro p {
+    margin-block: 6pt;
+  }
+
+  .contacts, .countries {
+    display: block;
+    columns: 2;
+    margin-block-start: 10pt;
+  }
+
+  .contacts li, .countries > li, .international-sign {
+    padding-block: 4pt;
+  }
+
+  .contacts a, .contacts small { display: block; min-block-size: 0; }
+  body a { padding: 0 !important; text-decoration: none; }
+  a[href^="https:"]::after { content: " (" attr(href) ")"; }
+  a[data-address]::after { content: " (" attr(data-address) ")"; }
 }

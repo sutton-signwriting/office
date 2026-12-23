@@ -13,7 +13,7 @@ export const stewards = [
     name: 'Adam Frost',
     contribution: 'Adam Frost writes and teaches with SignWriting. His experience with American Sign Language and his work refining the digital symbols connect the writing system with everyday practice.',
     action: 'Ask about writing and teaching',
-    href: contacts.education.href
+    ...contacts.education
   },
   {
     role: '03 · Technology and continuity',

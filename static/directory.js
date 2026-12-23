@@ -14,6 +14,13 @@ function normalize(name) {
   return name.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
+const messages = {
+  none: 'No matches. Try a different spelling.',
+  one: '1 country',
+  many: (/** @type {number} */ count) => count + ' countries',
+  share: (/** @type {string | null} */ country) => 'Link to ' + country
+};
+
 const filters = document.querySelector('#filters');
 const selector = filters?.querySelector('select');
 const search = filters?.querySelector('input');
@@ -42,8 +49,8 @@ if (filters instanceof HTMLElement && selector && search && clear && status && l
       record.entry.toggleAttribute('hidden', !matches);
       if (matches) count++;
     }
-    const message = count === 0 ? 'No matches. Try a different spelling.'
-      : count === 1 ? '1 country' : count + ' countries';
+    const message = count === 0 ? messages.none
+      : count === 1 ? messages.one : messages.many(count);
     // Let screen readers process the list changes before announcing the count.
     window.clearTimeout(announcement);
     announcement = window.setTimeout(() => {
@@ -52,7 +59,7 @@ if (filters instanceof HTMLElement && selector && search && clear && status && l
     link.hidden = !code;
     if (code) {
       link.href = '/?country=' + code + '#places';
-      link.textContent = 'Link to ' + selector.selectedOptions[0].textContent;
+      link.textContent = messages.share(selector.selectedOptions[0].textContent);
     }
     if (code || new URL(location.href).searchParams.has('country')) {
       history.replaceState(null, '', code ? link.href : '/#places');

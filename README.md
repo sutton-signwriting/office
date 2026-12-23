@@ -134,3 +134,41 @@ done
 
 The build bundles Public Sans and Source Serif 4 from Fontsource.
 Their licenses are in `static/licenses/`.
+
+## Complete page review, December 22, 2026
+
+The local static build at http://127.0.0.1:7045/ served the English edition.
+The mission, profiles, invitations and contacts have separate source files in
+`src/lib`. Page copy, labels and metadata are in `src/lib/english.ts`.
+The directory script keeps its live messages together in `static/directory.js`.
+The language and direction of the document are set in `src/app.html`.
+
+- Playwright checked 320, 375, 768, 1024 and 1440 CSS pixels. The directory
+  opened and closed without scripts. With scripts, axe reported no violations
+  in either state at those widths with reduced motion. A test-only RTL page
+  with a longer navigation label and 200% text kept the sign pair in order
+  and reflowed without horizontal scrolling.
+- On 7045, scripted Tab presses in headed Chrome with Orca produced speech
+  logs from the skip link through Sutton-SignWriting.io, including all eight
+  addresses. Orca reported the collapsed and expanded states, one country
+  after selection, two for ASL and the spelling prompt for ASLZ. Clear
+  returned focus to search. Browser zoom from 100% to 400% on a 1280-pixel
+  window reached 320 CSS pixels with no horizontal overflow.
+- Visual review covered the three columns, artwork and Letter PDF. Teal on
+  ivory measures 6.37 to 1, navy on ivory 12.48 to 1 and gold on the lightest
+  opening background 5.88 to 1. The Clear button now has a teal focus ring.
+- A fresh Chromium context transferred 122,514 bytes across eight local
+  responses, including 78,214 bytes for the two fonts, below 500,000 bytes.
+  This sums DevTools Network.loadingFinished encodedDataLength. Selection
+  and search made no further requests. No tracking calls, cookies, local or
+  session storage entries, IndexedDB databases, caches or service workers
+  were observed.
+- The default Letter PDF used two pages with all eight addresses on the
+  second page and printed web destinations. Open the directory before
+  printing to include the entries on screen. The full list produced six
+  pages and the India selection produced two. Controls were omitted.
+
+These checks do not establish WCAG conformance. Physical phone testing and
+a human keyboard and screen-reader walkthrough remain open. Check touch
+targets, address selection, focus visibility at high zoom and spoken feedback
+during rapid searches on a trusted device. The Orca check used speech logs.

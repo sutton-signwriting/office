@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { metadata, copy, labels, resources } from '$lib/english';
   import Wordmark from '$lib/Wordmark.svelte';
   import { marked } from 'marked';
   import mission from '$lib/mission.md?raw';
@@ -10,10 +11,9 @@
 
   let { data }: PageProps = $props();
   const directory = $derived(data.directory);
-  const sourceDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+  const sourceDate = new Intl.DateTimeFormat(metadata.locale, { dateStyle: 'long', timeZone: 'UTC' });
 
-  const title = 'Sutton SignWriting Office';
-  const description = 'Meet the three stewards of Sutton SignWriting, explore institutional partnerships, and contact the Office.';
+  const { title, description } = metadata;
   const canonical = 'https://office.signwriting.org/';
 </script>
 
@@ -23,55 +23,55 @@
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
   <meta property="og:type" content="website" />
-  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale" content={metadata.locale.replace('-', '_')} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content="{canonical}office.png" />
-  <meta property="og:image:alt" content="Sutton SignWriting Office with the signs for SIGN and WRITING in American Sign Language" />
+  <meta property="og:image:alt" content={metadata.imageAlt} />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" />
 </svelte:head>
 
-<a class="skip" href="#main">Skip to main content</a>
+<a class="skip" href="#main">{labels.skip}</a>
 <header id="top">
   <a class="wordmark" href="#top"><Wordmark /></a>
   <nav>
-    <a href="#stewards">Stewards</a>
-    <a href="#work">Work with us</a>
-    <a href="#contact">Contact</a>
-    <a href="#places">International</a>
+    <a href="#stewards">{labels.stewards}</a>
+    <a href="#work">{labels.work}</a>
+    <a href="#contact">{labels.contact}</a>
+    <a href="#places">{labels.international}</a>
   </nav>
 </header>
 <main id="main" tabindex="-1">
   <header class="opening">
     <div>
-      <h1>Sutton SignWriting Office</h1>
+      <h1>{title}</h1>
       {@html marked.parse(mission, { async: false })}
       <div class="actions">
-        <a href="#contact">Contact the Office <span aria-hidden="true">↓</span></a>
-        <a href="#work">Work with us <span aria-hidden="true">↓</span></a>
+        <a href="#contact">{labels.contactOffice} <span aria-hidden="true">↓</span></a>
+        <a href="#work">{labels.work} <span aria-hidden="true">↓</span></a>
       </div>
     </div>
     <div role="img" aria-labelledby="asl-caption">
-      <div class="disc">
+      <div class="disc" dir="ltr">
         <img src="/sign.svg" width="45" height="69" alt="" />
         <img src="/writing.svg" width="34" height="63" alt="" />
       </div>
-      <p id="asl-caption" aria-hidden="true">SIGN and WRITING in American Sign Language</p>
+      <p id="asl-caption" aria-hidden="true">{copy.caption}</p>
     </div>
   </header>
 
   <section aria-labelledby="stewards">
-    <h2 id="stewards" tabindex="-1">Three Stewards</h2>
+    <h2 id="stewards" tabindex="-1">{labels.profiles}</h2>
     <div class="profiles">
       {#each stewards as steward}
         <article>
           <p class="role">{steward.role}</p>
           <h3>{steward.name}</h3>
           <p>{steward.contribution}</p>
-          <a href={steward.href}>
-            {steward.action}<span aria-hidden="true">&nbsp;{steward.href.startsWith('mailto:') ? '✉' : '↗'}</span>
+          <a href={steward.href} data-address={'address' in steward ? steward.address : undefined}>
+            {steward.action}<span aria-hidden="true">&nbsp;{'address' in steward ? '✉' : '↗'}</span>
           </a>
         </article>
       {/each}
@@ -79,32 +79,31 @@
   </section>
 
   <section aria-labelledby="work">
-    <h2 id="work" tabindex="-1">Work with us</h2>
+    <h2 id="work" tabindex="-1">{labels.work}</h2>
     {#each invitations as item}
       <article class="invitation">
         <h3>{item.area}</h3>
         <p>{item.invitation}</p>
-        <a href={item.href}>{item.action}<span aria-hidden="true">&nbsp;✉</span></a>
+        <a href={item.href} data-address={item.address}>{item.action}<span aria-hidden="true">&nbsp;✉</span></a>
       </article>
     {/each}
     <a class="proposal" href="https://steveslevinski.me/support/institutional-stewardship/">
-      Read Steve’s proposal for institutional stewardship<span aria-hidden="true">&nbsp;↗</span>
+      {copy.proposal}<span aria-hidden="true">&nbsp;↗</span>
     </a>
   </section>
 
   <section aria-labelledby="contact">
-    <h2 id="contact" tabindex="-1">Contact the Office</h2>
+    <h2 id="contact" tabindex="-1">{labels.contactOffice}</h2>
     <p>
-      Steve Slevinski coordinates correspondence for the Office.
-      If you’re unsure where to begin, write to {contacts.general.address}.
+      {copy.contact} <bdi>{contacts.general.address}</bdi>.
     </p>
     <ul class="contacts">
       {#each Object.values(contacts) as contact}
         <li>
           <strong>{contact.topic}</strong>
-          <a href={contact.href}>{contact.address}</a>
+          <a dir="ltr" href={contact.href}>{contact.address}</a>
           {#if contact === contacts.security}
-            <small>Please leave passwords and other credentials out of your message.</small>
+            <small>{copy.security}</small>
           {/if}
         </li>
       {/each}
@@ -112,37 +111,37 @@
   </section>
 
   <section aria-labelledby="places">
-    <h2 id="places" tabindex="-1">International</h2>
+    <h2 id="places" tabindex="-1">{labels.international}</h2>
     <div class="directory-intro">
-      <p>Find sign languages recorded in the Sutton SignWriting project by country. This directory is incomplete, and we welcome additions and corrections.</p>
+      <p>{copy.directory}</p>
       <p>
         {directory.attribution} · <time datetime={directory.date}>{sourceDate.format(new Date(directory.date))}</time>
       </p>
-      <a href={contacts.translations.href}>Suggest a correction or help translate this site<span aria-hidden="true">&nbsp;✉</span></a>
+      <a href={contacts.translations.href} data-address={contacts.translations.address}>{labels.correction}<span aria-hidden="true">&nbsp;✉</span></a>
     </div>
     <details>
-      <summary>Browse sign languages by country</summary>
+      <summary>{labels.browse}</summary>
       <div id="filters" hidden>
-        <label>Country
+        <label>{labels.country}
           <select autocomplete="off">
-            <option value="">All countries</option>
+            <option value="">{labels.all}</option>
             {#each directory.countries as country (country.code)}
               <option value={country.code}>{country.name}</option>
             {/each}
           </select>
         </label>
-        <label>Find a country or sign language
+        <label>{labels.search}
           <input type="search" autocomplete="off" spellcheck="false" />
         </label>
-        <button type="button">Clear</button>
+        <button type="button">{labels.clear}</button>
         <span role="status" aria-live="polite"></span>
-        <a hidden href="#places">Link to country</a>
+        <a hidden href="#places">{labels.share}</a>
       </div>
       <div class="international-sign">
         <h3>{directory.international.name}</h3>
-        <p>For communication across countries.</p>
+        <p>{copy.internationalSign}</p>
       </div>
-      <ul class="countries" aria-label="Countries">
+      <ul class="countries" aria-label={labels.countries}>
         {#each directory.countries as country (country.code)}
           <li data-code={country.code}>
             <h3>{country.name}</h3>
@@ -160,19 +159,13 @@
 
 <footer>
   <a class="wordmark" href="#top"><Wordmark /></a>
-  <h2 id="resources" tabindex="-1">Around SignWriting</h2>
+  <h2 id="resources" tabindex="-1">{labels.around}</h2>
   <ul>
-    <li>
-      <a href="https://www.signwriting.org/">SignWriting.org<span aria-hidden="true">&nbsp;↗</span></a>
-      Learn SignWriting, explore its history, and discover community projects.
-    </li>
-    <li>
-      <a href="https://steveslevinski.me/">SteveSlevinski.me<span aria-hidden="true">&nbsp;↗</span></a>
-      Read Steve’s research, publications, and account of his work.
-    </li>
-    <li>
-      <a href="https://www.sutton-signwriting.io/">Sutton-SignWriting.io<span aria-hidden="true">&nbsp;↗</span></a>
-      Find Formal SignWriting, fonts, software packages, and developer tools.
-    </li>
+    {#each resources as resource}
+      <li>
+        <a href={resource.href}>{resource.name}<span aria-hidden="true">&nbsp;↗</span></a>
+        {resource.description}
+      </li>
+    {/each}
   </ul>
 </footer>
