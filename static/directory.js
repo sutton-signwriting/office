@@ -29,6 +29,7 @@ if (filters instanceof HTMLElement && selector && search && clear && status && l
     names: Array.from(entry.querySelectorAll('h3, li'), field => normalize(field.textContent ?? ''))
   }));
 
+  let announcement = 0;
   const update = () => {
     const code = selector.value;
     const term = normalize(search.value);
@@ -43,7 +44,11 @@ if (filters instanceof HTMLElement && selector && search && clear && status && l
     }
     const message = count === 0 ? 'No matches. Try a different spelling.'
       : count === 1 ? '1 country' : count + ' countries';
-    if (status.textContent !== message) status.textContent = message;
+    // Let screen readers process the list changes before announcing the count.
+    window.clearTimeout(announcement);
+    announcement = window.setTimeout(() => {
+      if (status.textContent !== message) status.textContent = message;
+    }, 200);
     link.hidden = !code;
     if (code) {
       link.href = '/?country=' + code + '#places';
@@ -69,17 +74,31 @@ if (filters instanceof HTMLElement && selector && search && clear && status && l
     update();
   });
 
-  const country = new URL(location.href).searchParams.get('country');
-  selector.value = country?.toUpperCase() ?? '';
-  if (!selector.value) selector.value = '';
-  update();
-  filters.hidden = false;
-  if (country !== null) directory.open = true;
-  if (selector.value) {
-    window.addEventListener('pageshow', () => requestAnimationFrame(() => {
+  const restoreSelection = () => {
+    const country = new URL(location.href).searchParams.get('country');
+    selector.value = country?.toUpperCase() ?? '';
+    if (selector.selectedIndex === -1) selector.value = '';
+    search.value = '';
+    if (country !== null) directory.open = true;
+    update();
+  };
+
+  const revealSelection = () => requestAnimationFrame(() => {
+    if (selector.value) {
       directory.querySelector('.countries')?.scrollIntoView({ block: 'nearest' });
-    }), { once: true });
-  }
+    }
+  });
+
+  restoreSelection();
+  filters.hidden = false;
+  window.addEventListener('pageshow', revealSelection, { once: true });
+  window.addEventListener('popstate', () => {
+    // Leave local searches alone when navigating between section anchors.
+    const country = new URL(location.href).searchParams.get('country') ?? '';
+    if (country === selector.value) return;
+    restoreSelection();
+    revealSelection();
+  });
 }
 
 export {};
