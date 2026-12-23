@@ -1,0 +1,95 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test.use({ javaScriptEnabled: true });
+
+test('select and share exactly one country, including on reload', async ({ page }) => {
+  await page.goto('/#places');
+  await page.getByText('Browse sign languages by country').press('Enter');
+  await page.keyboard.press('Tab');
+  const selector = page.getByRole('combobox', { name: 'Country' });
+  await expect(selector).toBeFocused();
+  await selector.selectOption({ label: 'India' });
+  await expect(page).toHaveURL('/?country=IN#places');
+  await expect(page.getByRole('link', { name: 'Link to India' })).toHaveAttribute('href', '/?country=IN#places');
+  const entries = page.getByRole('list', { name: 'Countries' }).getByRole('heading');
+  await expect(entries).toHaveText(['India']);
+  await page.reload();
+  await expect(entries).toHaveText(['India']);
+  await expect(entries).toBeInViewport();
+  await page.goto('/?country=ru#places');
+  await page.reload();
+  await expect(entries).toHaveText(['Russia']);
+  await expect(entries).toBeInViewport();
+  await expect(selector).toHaveValue('RU');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto('/?country=IND#places');
+  await expect(entries).toHaveCount(102);
+  await expect(selector.locator('option:checked')).toHaveText('All countries');
+});
+
+test('search replaces selection, matches separate names and reviewed alternatives, and stays local', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/?country=IN#places');
+  const search = page.getByRole('searchbox', { name: 'Find a country or sign language' });
+  const selector = page.getByRole('combobox', { name: 'Country' });
+  const status = page.getByRole('status');
+  const entries = page.getByRole('list', { name: 'Countries' }).getByRole('heading');
+  const requests: string[] = [];
+  page.on('request', request => requests.push(request.url()));
+  await selector.press('Tab');
+  await expect(search).toBeFocused();
+  for (const [term, countries] of [
+    [' ASL ', ['Canada', 'United States']],
+    ['american sign', ['Canada', 'United States']],
+    ['BSL', ['United Kingdom']],
+    ['Quebec', ['Canada']],
+    ['Brazil', ['Brazil']],
+    ['brasil', ['Brazil']],
+    ['Libras', ['Brazil']],
+    ['Urubu-Kaapor', ['Brazil']],
+    ['Turkey', ['Türkiye']],
+    ['USA', ['United States']]
+  ] as const) {
+    await search.fill(term);
+    await expect(entries).toHaveText([...countries]);
+    await expect(status).toHaveText(countries.length === 1 ? '1 country' : '2 countries');
+  }
+  await expect(selector).toHaveValue('');
+  await expect(page).toHaveURL('/#places');
+  await expect(page.getByRole('link', { name: 'Link to India' })).toHaveCount(0);
+  await selector.selectOption('RU');
+  await expect(search).toHaveValue('');
+  for (const term of ['Canada American', 'xUSA', 'zzzzz']) {
+    await search.fill(term);
+    await expect(status).toHaveText('No matches. Try a different spelling.');
+    await expect(entries).toHaveCount(0);
+  }
+  await search.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(page.getByRole('link', { name: /Suggest a correction/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'International Sign', exact: true })).toBeVisible();
+  await search.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+  await expect(status).toHaveText('102 countries');
+  await expect(entries).toHaveCount(102);
+  expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+  expect(requests).toEqual([]);
+});
+
+test('open directory passes axe and clearing a shared entry restores local browsing', async ({ page }) => {
+  await page.goto('/?country=IN#places');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page).toHaveURL('/#places');
+  await expect(page.getByRole('status')).toHaveText('102 countries');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  const search = page.getByRole('searchbox');
+  await search.fill('Quebec');
+  await page.reload();
+  await page.getByText('Browse sign languages by country').click();
+  await expect(search).toHaveValue('');
+  await expect(page.getByRole('status')).toHaveText('102 countries');
+});

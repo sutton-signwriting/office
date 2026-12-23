@@ -36,9 +36,14 @@ Rebuild with `npm run build` and reload. The preview reads directly from `build/
 
 ## Test
 
-Run `npm test` for the full suite or `npm test -- tests/office.spec.ts` for the Office journey. Playwright serves a fresh static build from `work/test-build/` on reserved loopback port 17045. It checks desktop and phone with scripting disabled and enables scripting separately for axe and retired URL checks. No mail is sent.
+Run `npm test` for the full suite or `npm test -- tests/office.spec.ts` for the Office journey. Playwright serves a fresh static build from `work/test-build/` on reserved loopback port 17045. It checks desktop and phone with scripting disabled and enables scripting separately for country selection, search, axe and retired URL checks. No mail is sent.
 
 ## International directory
+
+[The directory script](static/directory.js) reads the prerendered names and codes.
+Select a country to share a link such as `/?country=IN#places`. Search terms
+stay in the page. When refreshing the data, check the reviewed alternatives
+against the new display names with `npm test -- tests/countries.spec.ts`.
 
 The build validates and imports the checked-in [world snapshot](data/world/) when it prerenders the homepage. No other checkout is needed.
 

@@ -18,6 +18,7 @@
 </script>
 
 <svelte:head>
+  <script type="module" src="/directory.js"></script>
   <title>{title}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
@@ -121,13 +122,29 @@
     </div>
     <details>
       <summary>Browse sign languages by country</summary>
+      <div id="filters" hidden>
+        <label>Country
+          <select autocomplete="off">
+            <option value="">All countries</option>
+            {#each directory.countries as country (country.code)}
+              <option value={country.code}>{country.name}</option>
+            {/each}
+          </select>
+        </label>
+        <label>Find a country or sign language
+          <input type="search" autocomplete="off" spellcheck="false" />
+        </label>
+        <button type="button">Clear</button>
+        <span role="status" aria-live="polite"></span>
+        <a hidden href="#places">Link to country</a>
+      </div>
       <div class="international-sign">
         <h3>{directory.international.name}</h3>
         <p>For communication across countries.</p>
       </div>
       <ul class="countries" aria-label="Countries">
         {#each directory.countries as country (country.code)}
-          <li>
+          <li data-code={country.code}>
             <h3>{country.name}</h3>
             <ul>
               {#each country.languages as language (language.id)}

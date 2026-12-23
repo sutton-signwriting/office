@@ -7,5 +7,5 @@
     "checkJs": true,
     "allowJs": true
   },
-  "include": ["src/**/*", "tests/**/*.ts", "*.ts", "scripts/*.js"]
+  "include": ["src/**/*", "tests/**/*.ts", "*.ts", "scripts/*.js", "static/directory.js"]
 }
