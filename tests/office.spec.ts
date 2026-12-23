@@ -69,7 +69,7 @@ test('visitors can select and activate each contact topic in order', async ({ pa
   await cdpSession.send('Page.enable');
   const requests: string[] = [];
   cdpSession.on('Page.frameRequestedNavigation', ({ url }) => requests.push(url));
-  for (const [index, [topic, address, subject = topic]] of topics.entries()) {
+  for (const [index, { topic, address, subject }] of topics.entries()) {
     const item = items.nth(index);
     await expect(item.getByText(topic, { exact: true })).toBeVisible();
     const link = item.getByRole('link', { name: address, exact: true });

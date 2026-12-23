@@ -5,13 +5,14 @@ import { topics } from './topics';
 
 const retired = [
   /\b(?:front|back)[ -]office\b|\bAI[ -]specialists?\b|\b(?:chat)?bots?\b|eight[ -]series/i,
-  /\b(?:sign[ -]?(?:in|up)|log[ -]?in|registration|register|callback|oauth|create an account)\b/i,
+  /\b(?:sign[ -]?(?:in|up|out)|log[ -]?(?:in|out)|registration|register|callback|oauth|create an account)\b/i,
+  /\b(?:(?:manage|delete) (?:your )?account|reset (?:your )?password|proposed campaigns?)\b/i,
   /ISWA[ -]?2026|\/api\/|\bmodel\.(?:pdf|html|md)\b/i
 ];
 
 function checkCopy(path: string, content: string) {
   const addresses = content.match(/[\w.+%-]+@[\w.-]+\.[a-z]+/gi) ?? [];
-  if (addresses.some(value => !topics.some(([, address]) => address === value))) {
+  if (addresses.some(value => !topics.some(({ address }) => address === value))) {
     throw Error(`Excluded address in ${path}`);
   }
   for (const pattern of retired) {
@@ -27,13 +28,16 @@ const publicFiles = [
 ];
 const generatedAsset = /^_app\/immutable\/assets\/(?:office\.[\w-]+\.css|(?:public-sans|source-serif-4)-latin-wght-normal\.[\w-]+\.woff2)$/;
 
-function checkFile(path: string, content: string) {
-  if (!publicFiles.includes(path) && !generatedAsset.test(path)) throw Error(`Unexpected file: ${path}`);
+function checkFile(path: string, content: string, referenced = new Set<string>()) {
+  if (!publicFiles.includes(path) && !(generatedAsset.test(path) && referenced.has(path))) {
+    throw Error(`Unexpected file: ${path}`);
+  }
   checkCopy(path, content);
 }
 
 test('publication excludes files outside the public inventory', () => {
-  for (const path of ['.env', 'src/app.html', 'archive.json', 'assets/notes.txt', 'callback.html']) {
+  for (const path of ['.env', 'src/app.html', 'archive.json', 'assets/notes.txt', 'callback.html',
+    '_app/immutable/assets/public-sans-latin-wght-normal.notes.woff2']) {
     expect(() => checkFile(path, '')).toThrow(/Unexpected file/);
   }
 });
@@ -49,35 +53,29 @@ function publicationFiles() {
   return files;
 }
 
-test('the tested directory contains only public assets and copy', () => {
-  for (const path of publicationFiles()) {
-    const file = `${root}/${path}`;
-    checkFile(path, /\.(png|woff2)$/.test(file) ? '' : readFileSync(file, 'utf8'));
-  }
-});
-
 test('publication rejects retired material and unlisted addresses even outside HTML', () => {
   for (const text of ['Front Office', 'Back Office', 'AI specialist', 'Chatbot', 'Sign in',
+    'Manage your account', 'Reset your password', 'Sign out', 'Proposed campaigns',
     'Create an account', '/auth/callback', 'registration', 'ISWA 2026', '/model.pdf',
     '/api/old', 'extra@example.invalid']) {
     expect(() => checkFile('directory.js', text)).toThrow(/Excluded/);
   }
 });
 
-const actions = topics.map(([topic, address, subject = topic]) =>
+const actions = topics.map(({ address, subject }) =>
   `mailto:${address}?subject=${encodeURIComponent(subject)}`
 );
 const origin = 'https://office.signwriting.org';
 
 function checkDestination(value: string, from: string, ids: Map<string, string[]>, files: string[]) {
   const url = new URL(value, origin + from);
-  if (actions.includes(value)) return;
-  if (url.protocol === 'https:' && url.hostname !== 'office.signwriting.org') return;
+  if (actions.includes(value)) return url;
+  if (url.protocol === 'https:' && url.hostname !== 'office.signwriting.org') return url;
   if (value && url.origin === origin) {
     const path = decodeURIComponent(url.pathname);
     const targets = ids.get(path === '/index.html' ? '/' : path);
-    if (targets && (!url.hash || targets.includes(decodeURIComponent(url.hash.slice(1))))) return;
-    if (!targets && !url.hash && files.includes(path.slice(1))) return;
+    if (targets && (!url.hash || targets.includes(decodeURIComponent(url.hash.slice(1))))) return url;
+    if (!targets && !url.hash && files.includes(path.slice(1))) return url;
   }
   throw Error(`Invalid destination on ${from}: ${value}`);
 }
@@ -91,7 +89,7 @@ test('publication rejects broken local links and malformed email actions', () =>
   }
 });
 
-test('all public links, fragments and asset references resolve', async ({ page }) => {
+test('the publication contains only public files with working local references', async ({ page }) => {
   const files = publicationFiles();
   const ids = new Map<string, string[]>();
   const references = new Map<string, string[]>();
@@ -107,7 +105,15 @@ test('all public links, fragments and asset references resolve', async ({ page }
     const css = readFileSync(`${root}/${file}`, 'utf8');
     references.set('/' + file, Array.from(css.matchAll(/url\(['"]?([^'")]+)['"]?\)/g), match => match[1]));
   }
+  const referenced = new Set<string>();
   for (const [path, values] of references) {
-    for (const value of values) checkDestination(value, path, ids, files);
+    for (const value of values) {
+      const url = checkDestination(value, path, ids, files);
+      if (url.origin === origin) referenced.add(decodeURIComponent(url.pathname.slice(1)));
+    }
+  }
+  for (const path of files) {
+    const content = /\.(png|woff2)$/.test(path) ? '' : readFileSync(`${root}/${path}`, 'utf8');
+    checkFile(path, content, referenced);
   }
 });
