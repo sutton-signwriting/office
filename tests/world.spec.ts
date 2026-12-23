@@ -1,13 +1,21 @@
 import { expect, test } from '@playwright/test';
 import { importWorld, readWorld } from '../src/lib/server/world';
 
+function editCountries(edit: (countries: Record<string, { language_signed: string[] }>) => void) {
+  const snapshot = readWorld();
+  const countries = JSON.parse(snapshot.countries);
+  edit(countries);
+  snapshot.countries = JSON.stringify(countries, null, 2) + '\n';
+  return snapshot;
+}
+
 test('the September snapshot counts signed associations outside World before review', () => {
   const { totals } = importWorld(readWorld());
   expect(totals).toEqual({ countries: 102, associations: 134, names: 131 });
 });
 
-test('duplicate country and language keys cannot silently overwrite a record', () => {
-  for (const [file, code] of [['countries', 'CA'], ['languages', 'ase']] as const) {
+test('duplicate source, country and language keys cannot silently overwrite a record', () => {
+  for (const [file, code] of [['source', 'attribution'], ['countries', 'CA'], ['languages', 'ase']] as const) {
     const snapshot = readWorld();
     snapshot[file] = snapshot[file].replace('{', `{\n  "${code}": {},`);
     expect(() => importWorld(snapshot)).toThrow(/duplicate/i);
@@ -20,10 +28,7 @@ test('each association must reference a distinct signed language within its coun
     ['zzz', /CA.*zzz/],
     ['en', /CA.*en/]
   ] as const) {
-    const snapshot = readWorld();
-    const countries = JSON.parse(snapshot.countries);
-    countries.CA.language_signed[1] = id;
-    snapshot.countries = JSON.stringify(countries, null, 2) + '\n';
+    const snapshot = editCountries(countries => { countries.CA.language_signed[1] = id; });
     expect(() => importWorld(snapshot)).toThrow(problem);
   }
 });
@@ -31,22 +36,23 @@ test('each association must reference a distinct signed language within its coun
 test('an incomplete source credit blocks the import', () => {
   for (const field of ['attribution', 'date', 'revision'] as const) {
     const snapshot = readWorld();
-    snapshot.source[field] = ' ';
+    const source = JSON.parse(snapshot.source);
+    delete source[field];
+    snapshot.source = JSON.stringify(source, null, 2) + '\n';
     expect(() => importWorld(snapshot)).toThrow(/source credit/i);
   }
 });
 
 test('the reviewed revision guards both coverage and changes that preserve the totals', () => {
   const snapshot = readWorld();
-  const countries = JSON.parse(snapshot.countries);
-  delete countries.CA;
-  expect(() => importWorld({ ...snapshot, countries: JSON.stringify(countries, null, 2) + '\n' }))
+  const incomplete = editCountries(countries => { delete countries.CA; });
+  expect(() => importWorld(incomplete))
     .toThrow(/coverage/i);
   expect(() => importWorld({ ...snapshot, languages: snapshot.languages.replace('Quebec', 'Other') }))
     .toThrow(/unreviewed/i);
   expect(() => importWorld({ ...snapshot, countries: snapshot.countries.replace('"Italy"', '"Other"') }))
     .toThrow(/unreviewed/i);
-  expect(() => importWorld({ ...snapshot, source: { ...snapshot.source, date: '2026-10-01' } }))
+  expect(() => importWorld({ ...snapshot, source: snapshot.source.replace('2026-09-04', '2026-10-01') }))
     .toThrow(/unreviewed/i);
 });
 

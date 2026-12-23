@@ -7,13 +7,13 @@ type Source = { attribution: string; date: string; revision: string };
 
 export function readWorld() {
   return {
-    source: JSON.parse(readFileSync('data/world/source.json', 'utf8')) as Source,
+    source: readFileSync('data/world/source.json', 'utf8'),
     countries: readFileSync('data/world/countries.json', 'utf8'),
     languages: readFileSync('data/world/languages.json', 'utf8')
   };
 }
 
-function parseRecords<T>(file: string, raw: string): Record<string, T> {
+function parseFile<T>(file: string, raw: string): T {
   const records = JSON.parse(raw);
   // The source uses two-space JSON. Duplicate keys cannot survive a round trip.
   if (JSON.stringify(records, null, 2) + '\n' !== raw) {
@@ -27,12 +27,13 @@ function sha256(text: string) {
 }
 
 export function importWorld(snapshot: ReturnType<typeof readWorld>) {
-  const { attribution, date, revision } = snapshot.source;
+  const source = parseFile<Source>('source', snapshot.source);
+  const { attribution, date, revision } = source;
   if (!attribution?.trim() || !date?.trim() || !revision?.trim()) {
     throw new Error('Missing source credit, date or revision');
   }
-  const countries = parseRecords<Country>('countries', snapshot.countries);
-  const languages = parseRecords<Language>('languages', snapshot.languages);
+  const countries = parseFile<Record<string, Country>>('countries', snapshot.countries);
+  const languages = parseFile<Record<string, Language>>('languages', snapshot.languages);
   for (const [code, country] of Object.entries(countries)) {
     const seen = new Set<string>();
     for (const id of country.language_signed) {
@@ -54,11 +55,11 @@ export function importWorld(snapshot: ReturnType<typeof readWorld>) {
   if (
     sha256(snapshot.countries) !== '3dafd2987583610be3885352b5b87149786bd08ece52d34dae313e8c8b31d315' ||
     sha256(snapshot.languages) !== 'b9850ade68645eec71e46ca8cfa9894d2b05572d98d2c79a7e8a790b89038b56' ||
-    sha256(JSON.stringify(snapshot.source, null, 2) + '\n') !== 'c6c6bba776700819642bba2ce4b37e45eec9da88bf726d28a4b6347f22add592'
+    sha256(snapshot.source) !== 'c6c6bba776700819642bba2ce4b37e45eec9da88bf726d28a4b6347f22add592'
   ) {
     throw new Error('Unreviewed world snapshot or credit change');
   }
-  return { totals, directory: presentDirectory(records, languages, snapshot.source) };
+  return { totals, directory: presentDirectory(records, languages, source) };
 }
 
 // Frozen English display labels for long or historical region names in the source.
