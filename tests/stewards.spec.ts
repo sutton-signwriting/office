@@ -20,8 +20,8 @@ test('readers can navigate the three steward profiles and reach each next step i
       role: '02 · Writing and teaching',
       name: 'Adam Frost',
       contribution: 'Adam Frost writes and teaches with SignWriting. His experience with American Sign Language and his work refining the digital symbols connect the writing system with everyday practice.',
-      action: 'Ask about writing and teaching',
-      href: 'mailto:education@signwriting.org?subject=Teaching%20and%20learning'
+      action: 'Watch Adam’s lessons',
+      href: 'https://www.signwriting.org/video/lessons/movement/index.html'
     },
     {
       role: '03 · Technology and continuity',
@@ -38,6 +38,7 @@ test('readers can navigate the three steward profiles and reach each next step i
     await expect(profile.getByText(contribution, { exact: true })).toBeVisible();
     const link = profile.getByRole('link');
     await expect(link).toHaveAccessibleName(action);
+    await expect(link.locator('[aria-hidden]')).toHaveText('↗');
     await expect(link).toHaveAttribute('href', href);
     await page.keyboard.press('Tab');
     await expect(link).toBeFocused();

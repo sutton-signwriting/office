@@ -1,13 +1,38 @@
-// Resolve alternatives only for a complete query, before matching substrings
-// (for example, USA must not match Hausa).
-const alternatives = new Map([
-  ['asl', 'american sign language'],
-  ['bsl', 'british sign language'],
-  ['libras', 'brazilian sign language'],
-  ['brasil', 'brazil'],
-  ['usa', 'united states'],
-  ['turkey', 'turkiye']
-]);
+// Complete queries take precedence over substrings (USA must not match Hausa).
+// Country codes let a shared abbreviation point to multiple directory entries.
+/** @type {Record<string, string[]>} */
+const alternatives = {
+  AT: ['ÖGS', 'Österreich'],
+  AU: ['Auslan'],
+  BE: ['VGT', 'België', 'Belgique'],
+  BR: ['Libras', 'Brasil'],
+  CA: ['ASL'],
+  CH: ['DSGS', 'Schweiz', 'Suisse', 'Svizzera'],
+  CN: ['CSL', '中国'],
+  DE: ['DGS', 'Deutschland'],
+  DK: ['Danmark'],
+  ES: ['LSE', 'España'],
+  FI: ['FinSL', 'Suomi'],
+  FR: ['LSF'],
+  GB: ['BSL', 'UK'],
+  IE: ['ISL', 'Éire'],
+  IL: ['ISL', 'ישראל'],
+  IN: ['ISL', 'भारत'],
+  IT: ['LIS', 'Italia'],
+  JP: ['JSL', '日本', 'Nihon'],
+  KR: ['KSL', 'Korean', '한국', '대한민국'],
+  MX: ['LSM', 'México'],
+  NL: ['NGT', 'Nederland'],
+  NO: ['NTS', 'Norge', 'Noreg'],
+  NZ: ['NZSL', 'Aotearoa'],
+  PL: ['PJM', 'Polska'],
+  RU: ['RSL', 'Россия'],
+  SE: ['SSL', 'STS', 'Sverige'],
+  TR: ['Turkey'],
+  TW: ['TSL', '臺灣', '台灣'],
+  US: ['ASL', 'USA'],
+  ZA: ['SASL']
+};
 
 /** @param {string} name */
 function normalize(name) {
@@ -30,21 +55,25 @@ const link = filters?.querySelector('a');
 const directory = filters?.closest('details');
 
 if (filters instanceof HTMLElement && selector && search && clear && status && link && directory) {
-  const entries = Array.from(directory.querySelectorAll('[data-code]'), entry => ({
-    entry,
-    code: entry.getAttribute('data-code'),
-    names: Array.from(entry.querySelectorAll('h3, li'), field => normalize(field.textContent ?? ''))
-  }));
+  const entries = Array.from(directory.querySelectorAll('[data-code]'), entry => {
+    const code = entry.getAttribute('data-code') ?? '';
+    return {
+      entry,
+      code,
+      aliases: (alternatives[code] ?? []).map(normalize),
+      names: Array.from(entry.querySelectorAll('h3, li'), field => normalize(field.textContent ?? ''))
+    };
+  });
 
   let announcement = 0;
   const update = () => {
     const code = selector.value;
     const term = normalize(search.value);
-    const alternative = alternatives.get(term);
+    const alternative = entries.some(record => record.aliases.includes(term));
     let count = 0;
     for (const record of entries) {
       const matches = code ? record.code === code
-        : alternative ? record.names.includes(alternative)
+        : alternative ? record.aliases.includes(term)
         : record.names.some(name => name.includes(term));
       record.entry.toggleAttribute('hidden', !matches);
       if (matches) count++;

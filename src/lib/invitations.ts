@@ -20,8 +20,8 @@ export const invitations = [
     ...contacts.partnerships
   },
   {
-    area: 'Funding and partnerships',
-    invitation: 'Support continued development, propose a grant, or discuss a lasting institutional partnership.',
+    area: 'Funding and grants',
+    invitation: 'Support continued development or propose a grant.',
     action: 'Discuss a grant or funding',
     ...contacts.funding
   }

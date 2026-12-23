@@ -113,3 +113,37 @@ test('history restores a shared selection without saving the intervening search'
   await expect(entries).toHaveCount(102);
   await expect(page.getByRole('searchbox')).toHaveValue('');
 });
+
+test('abbreviations and local names resolve to the reviewed countries', async ({ page }) => {
+  await page.goto('/?country=DE#places');
+  const search = page.getByRole('searchbox');
+  const { entries } = countryDirectory(page);
+  for (const [terms, country] of [
+    ['LSF', 'France'], ['DGS Deutschland', 'Germany'], ['Auslan', 'Australia'],
+    ['NZSL', 'New Zealand'], ['LSM', 'Mexico'], ['LSE España', 'Spain'],
+    ['LIS', 'Italy'], ['JSL 日本', 'Japan'], ['KSL Korean 한국', 'South Korea'],
+    ['NGT', 'Netherlands'], ['VGT', 'Belgium'], ['ÖGS OGS Österreich', 'Austria'],
+    ['DSGS Suisse', 'Switzerland'], ['SSL STS', 'Sweden'], ['FinSL', 'Finland'],
+    ['NTS', 'Norway'], ['PJM', 'Poland'], ['RSL', 'Russia'], ['CSL', 'China'],
+    ['TSL', 'Taiwan'], ['SASL', 'South Africa']
+  ]) {
+    for (const term of terms.split(' ')) {
+      await search.fill(term);
+      await expect(entries, term).toHaveText([country]);
+    }
+  }
+  await search.fill('ISL');
+  await expect(entries).toHaveText(['India', 'Ireland', 'Israel']);
+  await search.fill('HKSL');
+  await expect(entries).toHaveCount(0);
+});
+
+test('country resources follow the active filter', async ({ page }) => {
+  await page.goto('/?country=KR#places');
+  const resources = page.getByRole('list', { name: 'Countries' }).getByRole('link');
+  await expect(resources).toHaveAttribute('href', 'https://www.signwriting.org/korea/');
+  await page.getByRole('searchbox').fill('Libras');
+  await expect(resources).toHaveAttribute('href', 'https://www.signwriting.org/brazil/index.html');
+  await page.getByRole('searchbox').fill('NGT');
+  await expect(resources).toHaveCount(0);
+});

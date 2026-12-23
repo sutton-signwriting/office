@@ -4,6 +4,7 @@
   import { marked } from 'marked';
   import mission from '$lib/mission.md?raw';
   import { contacts } from '$lib/contacts';
+  import { countryResources } from '$lib/countryResources';
   import { stewards } from '$lib/stewards';
   import { invitations } from '$lib/invitations';
   import type { PageProps } from './$types';
@@ -69,8 +70,8 @@
           <p class="role">{steward.role}</p>
           <h3>{steward.name}</h3>
           <p>{steward.contribution}</p>
-          <a href={steward.href} data-address={'address' in steward ? steward.address : undefined}>
-            {steward.action}<span aria-hidden="true">&nbsp;{'address' in steward ? '✉' : '↗'}</span>
+          <a href={steward.href}>
+            {steward.action}<span aria-hidden="true">&nbsp;↗</span>
           </a>
         </article>
       {/each}
@@ -93,6 +94,7 @@
 
   <section aria-labelledby="contact">
     <h2 id="contact" tabindex="-1">{labels.contactOffice}</h2>
+    <p>{copy.office}</p>
     <p>
       {copy.contact} <bdi>{contacts.general.address}</bdi>.
     </p>
@@ -149,6 +151,11 @@
                 <li>{language.name}</li>
               {/each}
             </ul>
+            {#if countryResources[country.code]}
+              <a href={countryResources[country.code]}>
+                SignWriting resources for {country.name}<span aria-hidden="true">&nbsp;↗</span>
+              </a>
+            {/if}
           </li>
         {/each}
       </ul>

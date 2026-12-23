@@ -3,6 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 test('print keeps addresses and web destinations and omits interactive controls', async ({ page }) => {
   await page.goto('/');
+  // The directory is included in print only when the reader has opened it.
+  await page.locator('summary').click();
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByRole('navigation')).toBeHidden();
   await expect(page.locator('summary')).toBeHidden();

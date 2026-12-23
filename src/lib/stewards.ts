@@ -1,5 +1,3 @@
-import { contacts } from './contacts';
-
 export const stewards = [
   {
     role: '01 · The writing system',
@@ -12,8 +10,8 @@ export const stewards = [
     role: '02 · Writing and teaching',
     name: 'Adam Frost',
     contribution: 'Adam Frost writes and teaches with SignWriting. His experience with American Sign Language and his work refining the digital symbols connect the writing system with everyday practice.',
-    action: 'Ask about writing and teaching',
-    ...contacts.education
+    action: 'Watch Adam’s lessons',
+    href: 'https://www.signwriting.org/video/lessons/movement/index.html'
   },
   {
     role: '03 · Technology and continuity',

@@ -62,3 +62,22 @@ test('readers can browse the full alphabetical country list in the page without 
   await expect(region.getByText(browse)).not.toBeInViewport();
   expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('country resources are separate from language records without scripts', async ({ page }) => {
+  await page.goto('/#places');
+  await page.getByText(browse).click();
+  const countries = page.getByRole('list', { name: 'Countries' });
+  await expect(countries.getByRole('link')).toHaveCount(26);
+  for (const [country, path] of [
+    ['Brazil', 'brazil/index.html'], ['South Korea', 'korea/'], ['Switzerland', 'swiss/index.html'],
+    ['Germany', 'germany/'], ['United Kingdom', 'uk/']
+  ]) {
+    const entry = countries.getByRole('listitem').filter({
+      has: page.getByRole('heading', { name: country, exact: true })
+    });
+    const resource = entry.getByRole('link', { name: 'SignWriting resources for ' + country });
+    await expect(resource).toBeVisible();
+    await expect(resource).toHaveAttribute('href', 'https://www.signwriting.org/' + path);
+    await expect(entry.getByRole('list').getByRole('link')).toHaveCount(0);
+  }
+});

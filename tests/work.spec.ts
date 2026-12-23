@@ -13,6 +13,10 @@ test('each invitation leads to its public contact and the section ends with Stev
   await page.goto('/#work');
   const work = page.getByRole('region', { name: 'Work with us' });
   const directory = page.getByRole('region', { name: 'Contact the Office' });
+  await expect(directory.getByText(
+    'The Sutton SignWriting Office coordinates the work of the people who develop, teach and maintain Sutton SignWriting. We help individuals and institutions find resources, establish collaborations and support the long-term preservation of written signed languages.',
+    { exact: true }
+  )).toBeVisible();
   const expected = [
     {
       area: 'Education',
@@ -33,8 +37,8 @@ test('each invitation leads to its public contact and the section ends with Stev
       address: 'partnerships@signwriting.org'
     },
     {
-      area: 'Funding and partnerships',
-      invitation: 'Support continued development, propose a grant, or discuss a lasting institutional partnership.',
+      area: 'Funding and grants',
+      invitation: 'Support continued development or propose a grant.',
       action: 'Discuss a grant or funding',
       address: 'funding@signwriting.org'
     }
